@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Documents - paper{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-folder fa-2x me-3" style="color: #6c5ce7;"></i>
+            <div>
+                <h2 style="font-weight: 600; margin-bottom: 0.2rem;">Documents</h2>
+                <p class="text-muted">manage your files</p>
+            </div>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="fas fa-upload me-2"></i>New
+        </button>
+    </div>
+
+    {% if documents %}
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Uploaded</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr>
+                            <td>
+                                <i class="fas fa-file me-2" style="color: #6c5ce7;"></i>
+                                {{ doc.title }}
+                                <small class="text-muted d-block">{{ doc.filename }}</small>
+                            </td>
+                            <td><span class="badge" style="background: #f0f0f0; color: #4b5563;">{{ doc.filename.split('.')[-1].upper() }}</span></td>
+                            <td>{{ doc.size }}</td>
+                            <td><small class="text-muted">{{ doc.uploaded_at.strftime('%Y-%m-%d') }}</small></td>
+                            <td class="text-end">
+                                <a href="/download/{{ doc._id }}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <a href="/delete/{{ doc._id }}" class="btn btn-sm btn-outline-primary" 
+                                   onclick="return confirm('Delete this document?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card text-center py-5">
+            <i class="fas fa-folder-open fa-3x mb-3" style="color: #e5e7eb;"></i>
+            <h5>No documents yet</h5>
+            <p class="text-muted mb-3">Upload your first document</p>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="fas fa-upload me-2"></i>Upload
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Upload Modal (same as before) -->
+{% include 'upload_modal.html' ignore missing %}
+{% endblock %}

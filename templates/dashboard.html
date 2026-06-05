@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - paper{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Welcome -->
+    <div class="welcome-section">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="welcome-title">
+                    Hey, {{ user.full_name or user.username }} 👋
+                </h1>
+                <p class="welcome-subtitle">
+                    Member since {{ user.created_at.strftime('%B %Y') }}
+                </p>
+            </div>
+            <div class="col-auto">
+                <a href="/profile" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-edit me-2"></i>Edit
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <div class="stat-label">Documents</div>
+                    <div class="stat-value">{{ documents|length }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt fa-2x"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <div class="stat-label">Average</div>
+                    <div class="stat-value">85.8%</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <div class="stat-label">Status</div>
+                    <div class="stat-value" style="color: #10b981;">Active</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-circle-check fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="action-card" onclick="window.location.href='/documents'">
+                <div class="action-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <div class="action-title">Documents</div>
+                <div class="action-desc">view all</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="action-card" onclick="window.location.href='/grades'">
+                <div class="action-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="action-title">Grades</div>
+                <div class="action-desc">check marks</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="action-card" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <div class="action-icon">
+                    <i class="fas fa-upload"></i>
+                </div>
+                <div class="action-title">Upload</div>
+                <div class="action-desc">new file</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="action-card" onclick="window.location.href='/profile'">
+                <div class="action-icon">
+                    <i class="fas fa-user-cog"></i>
+                </div>
+                <div class="action-title">Profile</div>
+                <div class="action-desc">settings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades Snapshot -->
+    <div class="card">
+        <div class="card-title">
+            <i class="fas fa-star"></i> Current Grades
+        </div>
+        <div class="row g-2">
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded" style="border-color: #f0f0f0 !important;">
+                    <small class="text-muted">Math</small>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">85%</span>
+                        <span class="badge badge-success">A</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded" style="border-color: #f0f0f0 !important;">
+                    <small class="text-muted">Science</small>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">78%</span>
+                        <span class="badge badge-info">B+</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded" style="border-color: #f0f0f0 !important;">
+                    <small class="text-muted">English</small>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">92%</span>
+                        <span class="badge badge-success">A+</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded" style="border-color: #f0f0f0 !important;">
+                    <small class="text-muted">History</small>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">88%</span>
+                        <span class="badge badge-success">A-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Documents -->
+    <div class="card mt-4">
+        <div class="card-title d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fas fa-history"></i> Recent Documents
+            </div>
+            <a href="/documents" class="btn btn-sm btn-outline-primary">View all</a>
+        </div>
+        
+        {% if documents %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr>
+                            <td>
+                                <i class="fas fa-file me-2" style="color: #6c5ce7;"></i>
+                                {{ doc.title }}
+                            </td>
+                            <td><span class="badge" style="background: #f0f0f0; color: #4b5563;">{{ doc.filename.split('.')[-1].upper() }}</span></td>
+                            <td>{{ doc.size }}</td>
+                            <td><small class="text-muted">{{ doc.uploaded_at.strftime('%b %d') }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">No documents yet</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border: none; border-radius: 16px;">
+            <div class="modal-header" style="border-bottom: 1px solid #f0f0f0; padding: 1.2rem 1.5rem;">
+                <h5 class="modal-title">
+                    <i class="fas fa-upload me-2" style="color: #6c5ce7;"></i>
+                    Upload Document
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/upload" enctype="multipart/form-data">
+                <div class="modal-body" style="padding: 1.5rem;">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">File</label>
+                        <input type="file" class="form-control" name="file" required>
+                        <small class="text-muted">PDF, Word, Excel, Images (Max 16MB)</small>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #f0f0f0; padding: 1.2rem 1.5rem;">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

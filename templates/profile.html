@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - paper{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .profile-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: #f5f3ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+    
+    .profile-avatar i {
+        font-size: 2.5rem;
+        color: #6c5ce7;
+    }
+    
+    .profile-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: #1d1d1f;
+    }
+    
+    .profile-email {
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.2rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .section-title i {
+        color: #6c5ce7;
+        margin-right: 0.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 500;
+        color: #4b5563;
+        margin-bottom: 0.4rem;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+    }
+    
+    .form-control:focus {
+        border-color: #6c5ce7;
+        box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        outline: none;
+    }
+    
+    .form-control[readonly] {
+        background: #f9fafb;
+        cursor: not-allowed;
+    }
+    
+    .btn {
+        padding: 0.7rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary {
+        background: #6c5ce7;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #5b4bc4;
+    }
+    
+    .btn-warning {
+        background: #f97316;
+        color: white;
+    }
+    
+    .btn-warning:hover {
+        background: #ea580c;
+    }
+    
+    .btn-outline-secondary {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #4b5563;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: #f9fafb;
+        border-color: #d1d5db;
+    }
+    
+    .password-section {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f0f0f0;
+    }
+    
+    .password-input-wrapper {
+        position: relative;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        cursor: pointer;
+    }
+    
+    .password-toggle:hover {
+        color: #6c5ce7;
+    }
+    
+    .alert {
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .alert-success {
+        background: #f0fdf4;
+        border: 1px solid #dcfce7;
+        color: #166534;
+    }
+    
+    .alert-error {
+        background: #fef2f2;
+        border: 1px solid #fee2e2;
+        color: #991b1b;
+    }
+    
+    .alert-info {
+        background: #f5f3ff;
+        border: 1px solid #e0e7ff;
+        color: #5b4bc4;
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    hr {
+        border: none;
+        border-top: 1px solid #f0f0f0;
+        margin: 1.5rem 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="profile-container">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'info-circle' }} me-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h1 class="profile-name">{{ user.full_name or user.username }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+        </div>
+        
+        <!-- Edit Profile Section -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-user-edit"></i> Edit Profile
+            </div>
+            
+            <form method="POST" action="{{ url_for('profile') }}">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" value="{{ user.username }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="full_name" value="{{ user.full_name or '' }}" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                    <small class="text-muted">Email cannot be changed</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Update Profile
+                </button>
+            </form>
+        </div>
+        
+        <!-- Change Password Section -->
+        <div class="card password-section">
+            <div class="section-title">
+                <i class="fas fa-key"></i> Change Password
+            </div>
+            
+            <form method="POST" action="{{ url_for('change_password') }}" id="passwordForm">
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" class="form-control" id="current_password" name="current_password" required placeholder="Enter current password">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('current_password')"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" class="form-control" id="new_password" name="new_password" required placeholder="Enter new password (min 4 chars)" oninput="checkPasswordStrength()">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('new_password')"></i>
+                    </div>
+                    <div id="passwordStrength" class="small mt-1"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required placeholder="Re-enter new password" oninput="validatePasswordMatch()">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('confirm_password')"></i>
+                    </div>
+                    <div id="passwordMatch" class="small mt-1"></div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn btn-warning" id="changePasswordBtn">
+                        <i class="fas fa-key me-2"></i>Change Password
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="resetPasswordForm()">
+                        <i class="fas fa-undo me-2"></i>Clear
+                    </button>
+                </div>
+            </form>
+            
+            <div class="small text-muted mt-3">
+                <i class="fas fa-info-circle me-1"></i> Password must be at least 4 characters long.
+            </div>
+        </div>
+        
+        <!-- Account Info -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-info-circle"></i> Account Information
+            </div>
+            
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 0.5rem 0; color: #6b7280;">Member since:</td>
+                    <td style="padding: 0.5rem 0; font-weight: 500;">{{ user.created_at.strftime('%B %d, %Y') }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 0.5rem 0; color: #6b7280;">User ID:</td>
+                    <td style="padding: 0.5rem 0; font-family: monospace;">{{ user._id }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const icon = event.currentTarget;
+        
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+    
+    // Check password strength
+    function checkPasswordStrength() {
+        const password = document.getElementById('new_password').value;
+        const strengthDiv = document.getElementById('passwordStrength');
+        
+        if (password.length === 0) {
+            strengthDiv.innerHTML = '';
+            return;
+        }
+        
+        let strength = 'Weak';
+        let color = '#ef4444';
+        
+        if (password.length >= 8) {
+            strength = 'Strong';
+            color = '#10b981';
+        } else if (password.length >= 6) {
+            strength = 'Medium';
+            color = '#f97316';
+        } else if (password.length >= 4) {
+            strength = 'Weak';
+            color = '#ef4444';
+        }
+        
+        strengthDiv.innerHTML = `<span style="color: ${color};">● ${strength} password</span>`;
+    }
+    
+    // Validate password match
+    function validatePasswordMatch() {
+        const newPass = document.getElementById('new_password').value;
+        const confirmPass = document.getElementById('confirm_password').value;
+        const matchDiv = document.getElementById('passwordMatch');
+        const submitBtn = document.getElementById('changePasswordBtn');
+        
+        if (confirmPass.length === 0) {
+            matchDiv.innerHTML = '';
+            submitBtn.disabled = false;
+            return;
+        }
+        
+        if (newPass === confirmPass) {
+            matchDiv.innerHTML = '<span style="color: #10b981;"><i class="fas fa-check-circle"></i> Passwords match</span>';
+            submitBtn.disabled = false;
+        } else {
+            matchDiv.innerHTML = '<span style="color: #ef4444;"><i class="fas fa-exclamation-circle"></i> Passwords do not match</span>';
+            submitBtn.disabled = true;
+        }
+    }
+    
+    // Reset password form
+    function resetPasswordForm() {
+        document.getElementById('current_password').value = '';
+        document.getElementById('new_password').value = '';
+        document.getElementById('confirm_password').value = '';
+        document.getElementById('passwordStrength').innerHTML = '';
+        document.getElementById('passwordMatch').innerHTML = '';
+        document.getElementById('changePasswordBtn').disabled = false;
+    }
+    
+    // Form submission validation
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+        const newPass = document.getElementById('new_password').value;
+        const confirmPass = document.getElementById('confirm_password').value;
+        
+        if (newPass.length < 4) {
+            e.preventDefault();
+            alert('Password must be at least 4 characters long');
+            return;
+        }
+        
+        if (newPass !== confirmPass) {
+            e.preventDefault();
+            alert('Passwords do not match');
+            return;
+        }
+    });
+</script>
+{% endblock %}
